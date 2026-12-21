@@ -24,6 +24,7 @@
  .linha{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:8px 0}
  .caixa{background:#fff7e0;border-left:4px solid #fca311;padding:8px 10px;border-radius:6px;font-size:13px;margin:8px 0}
  .tabrolavel{overflow-x:auto}
+ details{border-bottom:1px solid #e6e8ef;padding:4px 0} summary{cursor:pointer;display:flex;gap:6px;align-items:center;font-size:14px;padding:5px 0} .cn{flex:1} .meta{color:#555;font-size:12.5px;white-space:nowrap} .chs{padding:2px 0 6px 28px} .chl{display:flex;gap:6px;align-items:center;font-size:13px;padding:3px 0;border-top:1px dashed #eef0f5} .chl span:nth-child(2){flex:1}
 </style>
 </head>
 <body>
@@ -65,17 +66,14 @@
 
 <section>
  <h2>Quantas horas por dia?</h2>
- <p class="nota">Marque o que você vai estudar. A conta usa o tempo de <b>leitura</b> estimado pelo Estratégia, porque o tempo de vídeo soma horas demais (veja a tabela). Sábado é descanso.</p>
+ <p class="nota">Marque o que vai estudar. <b>Toque no nome do curso para abrir os capítulos</b> e marcar ou tirar só um pedaço (por exemplo, só IPI e IRPJ de Legislação Tributária). A conta usa o tempo de <b>leitura</b> estimado pelo Estratégia. Sábado é descanso.</p>
  <div class="linha">
   <label>Início<br><input type="date" id="ini" value="2026-12-22"></label>
   <label>Último dia de estudo<br><input type="date" id="fim" value="2027-03-19"></label>
-  <label>Extra de questões (×)<br><input type="number" id="fator" value="1.5" step="0.1" min="1"></label>
+  <label>Fator de questões (×)<br><input type="number" id="fator" value="1.5" step="0.1" min="1"></label>
  </div>
- <div class="tabrolavel">
- <table id="tb">
-  <tr><th></th><th>Curso</th><th class="n">Leitura (h)</th><th class="n">Vídeo (h)</th></tr>
- </table>
- </div>
+ <p class="nota"><b>O que é o fator de questões:</b> estudar não é só ler. Eu multipliquei as horas de leitura por 1,5 para contar o tempo de resolver questões e revisar. É uma suposição minha: se você faz menos questões, ponha 1,2; se faz mais, 2.</p>
+ <div id="lista"></div>
  <div class="linha">
   <div>Dias de estudo<br><span class="big" id="dias">–</span></div>
   <div>Leitura total<br><span class="big" id="tot">–</span></div>
@@ -83,56 +81,47 @@
   <div>Com questões<br><span class="big" id="hdq">–</span></div>
  </div>
  <div class="caixa" id="aviso"></div>
- <p class="nota">Vários capítulos ainda não foram liberados (Contabilidade até fevereiro, Previdenciário da Profa. Adriana até 19/01). O Estratégia pode ajustar as estimativas.</p>
+ <p class="nota">Capítulos marcados com <b>≈</b> ainda não foram liberados pelo Estratégia: o tempo é uma estimativa minha (o que sobra do total do curso, dividido igualmente). Vários capítulos saem até fevereiro e o Estratégia pode ajustar tudo. Os cursos de Contabilidade, Previdenciário, Português, Raciocínio Lógico, Estatística, Inglês e Administração Pública aparecem só com o total, porque ainda não abri capítulo por capítulo.</p>
 </section>
 
 </main>
 <script>
-const cursos=[
- ['Legislação Tributária',17.95,4.15,1],
- ['Legislação Aduaneira',12.6,0,1],
- ['Direito Tributário',36.25,26.6,1],
- ['Direito Tributário Jurisprudencial (opcional)',7.48,2.2,0],
- ['Direito Previdenciário (Rubens Maurício)',14.57,46.55,1],
- ['Direito Previdenciário (Profa. Adriana, em produção)',3.15,0,0],
- ['Contabilidade (Júlio, Luciano e Silvio)',28.03,57.32,1],
- ['Contabilidade (Gilmar)',19.12,53.7,0],
- ['Fluência em Dados',52.72,89.8,1],
- ['Direito Constitucional',37.75,210.52,1],
- ['Direito Administrativo',38.98,102.12,1],
- ['Administração Geral',21.08,57.42,1],
- ['Administração Pública',15.65,18.95,1],
- ['Finanças Públicas (3.1 e 3.2)',7.85,4.58,1],
- ['Finanças Públicas (3.2.1 a 3.2.3, receitas)',1.13,2.02,1],
- ['Discursiva (técnica e rodadas de temas)',3.27,0,1],
- ['Língua Inglesa',10.37,28.07,1],
- ['Raciocínio Lógico Matemático',14.78,81.1,1],
- ['Estatística (só questões)',13.35,68.42,0],
- ['Língua Portuguesa (só questões)',34.65,128.58,0]
-];
-const tb=document.getElementById('tb');
+const cursos=[{"n": "Legislação Tributária", "pts": 44, "ch": [["Apresentação do Curso", 2, 0], ["IPI – Parte 1", 48, 0], ["IPI – Parte 2", 28, 0], ["IPI – Parte 3", 43, 0], ["Imposto de Renda – Noções Gerais", 49, 0], ["IRPF – Parte 1", 48, 0], ["IRPF – Parte 2", 89, 0], ["IRPF – Parte 3", 125, 0], ["IRPJ – Parte 1", 58, 0], ["IRPJ – Parte 2", 165, 0], ["IRPJ – Parte 3", 60, 0], ["IRPJ – Parte 4", 98, 0], ["ITR", 22, 0], ["IOF", 22, 0], ["CIDE e CSLL", 26, 0], ["PIS-COFINS", 161, 0], ["IRRF – Retenções na Fonte", 40, 0]], "v": 4.15, "on": 1}, {"n": "Legislação Aduaneira", "pts": 44, "ch": [["Jurisdição Aduaneira e controle de veículos", 71, 0], ["Tributação sobre o comércio exterior", 225, 0], ["Controle aduaneiro de mercadorias e serviços aduaneiros", 77, 1], ["Regimes aduaneiros especiais", 77, 1], ["Regimes aduaneiros em áreas especiais", 77, 1], ["Infrações e penalidades aduaneiras", 77, 1], ["Contencioso aduaneiro", 77, 1], ["Facilitação de comércio e programas de conformidade (OEA)", 77, 1]], "v": 0, "on": 1}, {"n": "Direito Tributário", "pts": "40 (c/ Prev.)", "ch": [["Apresentação do Curso", 3, 0], ["Conceito de Tributo", 142, 0], ["Princípios Tributários", 122, 0], ["Imunidades Tributárias", 104, 0], ["Competência Tributária", 58, 0], ["Legislação Tributária", 87, 0], ["Obrigação Tributária", 81, 0], ["Responsabilidade Tributária", 131, 0], ["Crédito Tributário: Constituição e Lançamento", 56, 0], ["Suspensão do Crédito Tributário", 49, 0], ["Exclusão do Crédito Tributário", 19, 0], ["Extinção do Crédito Tributário", 157, 0], ["Garantias e Privilégios do Crédito Tributário", 54, 0], ["Administração Tributária", 88, 0], ["Impostos da União", 71, 0], ["Impostos dos Estados e do DF", 180, 0], ["Impostos Municipais", 99, 0], ["IBS - Regras Constitucionais", 88, 0], ["CBS - Regras Constitucionais", 60, 0], ["LC 123/2006 - Simples Nacional", 352, 0], ["Decreto 70.235/1972 - Processo Administrativo Fiscal (só PDF)", 70, 0], ["LC 225/2026 - Código de Defesa do Contribuinte (só PDF)", 115, 0]], "v": 26.6, "on": 1}, {"n": "Direito Previdenciário (Rubens Maurício)", "pts": "(junto)", "h": 14.57, "v": 46.55, "on": 1}, {"n": "Contabilidade (Júlio, Luciano e Silvio)", "pts": 32, "h": 28.03, "v": 57.32, "on": 1}, {"n": "Fluência em Dados", "pts": 10, "ch": [["Computação em nuvens", 115, 0], ["Segurança da informação (libera em 31/12)", 120, 1], ["Python (libera em 20/01)", 120, 1], ["Bibliotecas de visualização para Python", 120, 1], ["R e visualização (libera em 20/01)", 120, 1], ["Visualização em JavaScript", 69, 0], ["Fluência em Dados: conceitos e métricas", 45, 0], ["Governança de dados", 120, 1], ["Bancos de dados", 143, 0], ["Modelagem de dados", 104, 0], ["Bancos de dados relacionais", 107, 0], ["SQL", 214, 0], ["Principais SGBDs relacionais", 120, 1], ["ETL, Business Intelligence e Data Warehouse", 119, 0], ["Análise de dados", 137, 0], ["Big Data", 139, 0], ["Soluções para Big Data", 175, 0], ["Nuvem para Big Data", 73, 0], ["Bancos de dados não relacionais", 138, 0], ["Capítulo 20 (não consegui ler o título)", 120, 1], ["Inteligência Artificial: conceitos", 120, 1], ["Aprendizado de máquina", 170, 0], ["Processamento de linguagem natural", 169, 0], ["Microsoft Fabric", 120, 1], ["Versionamento de código (Git)", 46, 0], ["Política de IA / Portaria 647", 120, 1]], "v": 89.8, "on": 1}, {"n": "Língua Portuguesa (só questões)", "pts": 10, "h": 34.65, "v": 128.58, "on": 0}, {"n": "Raciocínio Lógico Matemático", "pts": "8 (c/ Est.)", "h": 14.78, "v": 81.1, "on": 1}, {"n": "Estatística (só questões)", "pts": "(junto)", "h": 13.35, "v": 68.42, "on": 0}, {"n": "Direito Constitucional (só questões)", "pts": 8, "ch": [["Teoria Geral da Constituição", 133, 0], ["Princípios constitucionais e fundamentais", 32, 0], ["Teoria Geral dos Direitos Fundamentais", 25, 0], ["Direitos e deveres individuais e coletivos (art. 5º), parte 1", 98, 0], ["Direitos e deveres (art. 5º), parte 2, remédios", 169, 0], ["Direitos sociais", 72, 0], ["Nacionalidade", 24, 0], ["Direitos políticos", 42, 0], ["Partidos políticos", 28, 0], ["Organização político-administrativa do Estado", 171, 0], ["Administração Pública e servidores", 153, 0], ["Poder Legislativo e fiscalização", 119, 0], ["Processo legislativo", 146, 0], ["Poder Executivo", 66, 0], ["Poder Judiciário e STF", 169, 0], ["Funções essenciais à Justiça", 51, 0], ["Defesa do Estado e das instituições democráticas", 60, 0], ["Sistema Tributário Nacional", 204, 0], ["Finanças públicas e orçamento", 77, 0], ["Ordem econômica e financeira", 51, 0], ["Ordem social", 141, 0], ["Disposições constitucionais gerais e ADCT", 63, 0], ["Controle de constitucionalidade", 182, 0]], "v": 210.52, "on": 0}, {"n": "Direito Administrativo (só questões)", "pts": 8, "ch": [["Princípios básicos da Administração Pública", 65, 0], ["Poderes administrativos", 63, 0], ["Ato administrativo: conceito, requisitos e atributos", 74, 0], ["Ato administrativo: anulação, revogação, convalidação", 45, 0], ["Organização administrativa", 81, 0], ["Consórcios públicos (Lei 11.107)", 26, 0], ["Terceiro Setor e entes paraestatais", 86, 0], ["Servidores públicos", 148, 0], ["Lei 8.112", 207, 0], ["Licitações (Lei 14.133), parte 1", 198, 0], ["Licitações (Lei 14.133), parte 2", 182, 0], ["Contratos da Administração (Lei 14.133)", 149, 0], ["Serviços públicos", 133, 0], ["Lei das PPPs (11.079)", 124, 0], ["Processo administrativo (Lei 9.784)", 67, 0], ["Bens públicos", 52, 0], ["Intervenção do Estado na propriedade", 47, 0], ["Controle da administração", 96, 0], ["Responsabilização da administração", 69, 0], ["Improbidade (Lei 8.429)", 94, 0], ["LGPD (Lei 13.709)", 186, 0], ["Lei de Acesso à Informação (12.527)", 109, 0], ["Revisão acelerada", 48, 0]], "v": 102.12, "on": 0}, {"n": "Administração Geral", "pts": 8, "ch": [["Apresentação do Curso", 5, 0], ["Conceitos introdutórios", 22, 0], ["Teorias da Administração", 63, 0], ["Planejamento (parte I)", 66, 0], ["Planejamento: ferramentas estratégicas", 64, 0], ["Organização", 85, 0], ["Direção e liderança", 57, 0], ["Motivação", 73, 0], ["Comunicação", 49, 0], ["Controle e indicadores", 76, 0], ["Cultura e clima", 64, 0], ["Gestão de processos", 126, 0], ["Gestão de projetos", 126, 0], ["Trabalho em equipe e grupos", 85, 0], ["Objetivos, características, desafios, políticas", 87, 0], ["Gestão do desempenho", 81, 0], ["Gestão por competências", 54, 0], ["Gestão de conflitos", 45, 0], ["Negociação", 45, 0]], "v": 57.42, "on": 1}, {"n": "Administração Pública", "pts": "(junto)", "h": 15.65, "v": 18.95, "on": 1}, {"n": "Finanças Públicas (3.1 e 3.2)", "pts": "(junto)", "h": 7.85, "v": 4.58, "on": 1}, {"n": "Finanças Públicas (3.2.1 a 3.2.3)", "pts": "(junto)", "h": 1.13, "v": 2.02, "on": 1}, {"n": "Língua Inglesa", "pts": 8, "h": 10.37, "v": 28.07, "on": 1}, {"n": "Discursiva (técnica, 3 rodadas de temas ainda a liberar)", "pts": 30, "ch": [["Aula 0: apresentação", 59, 0], ["Aula 1: estrutura do texto", 90, 0], ["Aula 2: apresentação do texto", 16, 0], ["Aula 3: aspectos microestruturais", 31, 0], ["Aula 4: folha de respostas", 3, 0]], "v": 0, "on": 1}, {"n": "Direito Tributário Jurisprudencial (opcional)", "pts": "–", "h": 7.48, "v": 2.2, "on": 0}, {"n": "Direito Previdenciário (Profa. Adriana, em produção)", "pts": "–", "h": 3.15, "v": 0, "on": 0}, {"n": "Contabilidade (Gilmar, alternativa)", "pts": "–", "h": 19.12, "v": 53.7, "on": 0}];
+const fmt=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');};
+const lista=document.getElementById('lista');
 cursos.forEach((c,i)=>{
- const tr=document.createElement('tr');
- tr.innerHTML=`<td><input type="checkbox" id="c${i}" ${c[3]?'checked':''}></td><td>${c[0]}</td><td class="n">${c[1].toFixed(1)}</td><td class="n">${c[2]?c[2].toFixed(1):'–'}</td>`;
- tb.appendChild(tr);
+ const tem=!!c.ch;
+ const tot=tem?c.ch.reduce((s,x)=>s+x[1],0)/60:c.h;
+ const d=document.createElement('details');
+ d.innerHTML=`<summary><input type="checkbox" class="cc" data-i="${i}" ${c.on?'checked':''}> <span class="cn">${c.n}</span> <span class="meta">${c.pts!=='–'?c.pts+' pts · ':''}<b class="sub" id="s${i}">${fmt(tot)}</b></span></summary>`+
+  (tem?'<div class="chs">'+c.ch.map((x,j)=>`<label class="chl"><input type="checkbox" class="cp" data-i="${i}" data-j="${j}" ${c.on?'checked':''}> <span>${x[0]}${x[2]?' ≈':''}</span> <span class="meta">${fmt(x[1]/60)}</span></label>`).join('')+'</div>':'');
+ lista.appendChild(d);
 });
+function horas(i){
+ const c=cursos[i];
+ if(!c.ch){return document.querySelector('.cc[data-i="'+i+'"]').checked?c.h:0;}
+ let s=0;document.querySelectorAll('.cp[data-i="'+i+'"]').forEach(e=>{if(e.checked)s+=c.ch[e.dataset.j][1];});return s/60;
+}
 function calc(){
  const ini=new Date(document.getElementById('ini').value+'T00:00:00');
  const fim=new Date(document.getElementById('fim').value+'T00:00:00');
- let dias=0;
- for(let d=new Date(ini); d<=fim; d.setDate(d.getDate()+1)){ if(d.getDay()!==6) dias++; }
- let tot=0; cursos.forEach((c,i)=>{ if(document.getElementById('c'+i).checked) tot+=c[1]; });
+ let dias=0;for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+1)){if(d.getDay()!==6)dias++;}
+ let tot=0;cursos.forEach((c,i)=>{const h=horas(i);tot+=h;if(c.ch){document.getElementById('s'+i).textContent=fmt(h)+' de '+fmt(c.ch.reduce((s,x)=>s+x[1],0)/60);}});
  const f=parseFloat(document.getElementById('fator').value)||1;
- const fmt=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');};
  document.getElementById('dias').textContent=dias;
  document.getElementById('tot').textContent=Math.round(tot)+' h';
  const hd=dias?tot/dias:0;
  document.getElementById('hd').textContent=fmt(hd);
  document.getElementById('hdq').textContent=fmt(hd*f);
- const av=document.getElementById('aviso');
- av.textContent = hd*f>5 ? 'Passa de 5 horas por dia. Vale tirar cursos de menor peso (Direito Administrativo, Constitucional, Fluência) e deixar só questões.' : 'Carga possível para quem estuda de domingo a sexta.';
+ document.getElementById('aviso').textContent=hd*f>5?'Passa de 5 horas por dia. Tire capítulos de menor peso e deixe só questões nas matérias básicas.':'Carga possível para quem estuda de domingo a sexta.';
 }
-document.querySelectorAll('input').forEach(e=>e.addEventListener('input',calc));
+lista.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.classList.contains('cc')){document.querySelectorAll('.cp[data-i="'+t.dataset.i+'"]').forEach(x=>x.checked=t.checked);}
+ if(t.classList.contains('cp')){const all=[...document.querySelectorAll('.cp[data-i="'+t.dataset.i+'"]')];document.querySelector('.cc[data-i="'+t.dataset.i+'"]').checked=all.some(x=>x.checked);}
+ calc();
+});
+document.querySelectorAll('#ini,#fim,#fator').forEach(e=>e.addEventListener('input',calc));
 calc();
 </script>
 </body>
