@@ -96,7 +96,7 @@
 </main>
 <script src="../painel-receita/gerar.js?v=1"></script>
 <script src="../painel-receita/estado.js?v=3"></script>
-<script src="../painel-receita/nuvem.js?v=1"></script>
+<script src="../painel-receita/nuvem.js?v=2"></script>
 <script>
 let cursos=[],PADRAO=null;
 const fmt=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');};
@@ -177,11 +177,11 @@ document.getElementById('tsug').onclick=sugestao;
  const get=f=>fetch('../painel-receita/'+f+'?t='+Date.now()).then(r=>r.json());
  [cursos,PADRAO]=await Promise.all([get('cursos.json'),get('plano.json')]);montar();
  try{
-  const {au,fs,auth,db,migrar}=await ligarFirebase();NV={fs,db};
+  const {au,fs,auth,db}=await ligarFirebase();NV={fs,db};
   document.getElementById('entrar').onclick=()=>au.signInWithPopup(auth,new au.GoogleAuthProvider()).catch(()=>nuvem('Não consegui entrar.'));
   au.onAuthStateChanged(auth,async u=>{quem=u;document.getElementById('entrar').hidden=!!u;
    if(!u){nuvem('⚠️ Sem entrar, a escolha fica só neste aparelho.');return}
-   try{await migrar();if(await Estado.sincronizar(NV))montar();nuvem('☁️ Conectado: '+u.email)}catch(x){nuvem('⚠️ Não consegui falar com a nuvem.')}});
+   try{if(await Estado.sincronizar(NV))montar();nuvem('☁️ Conectado: '+u.email)}catch(x){nuvem('⚠️ Não consegui falar com a nuvem.')}});
  }catch(x){nuvem('⚠️ Sem conexão com a nuvem.')}
 })();
 </script>
