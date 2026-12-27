@@ -73,13 +73,12 @@
 
 <section>
  <h2>Quantas horas por dia?</h2>
- <p class="nota">Marque o que vai estudar. <b>Toque no nome do curso para abrir os capítulos</b> e marcar ou tirar só um pedaço (por exemplo, só IPI e IRPJ de Legislação Tributária). A conta usa o tempo de <b>leitura</b> estimado pelo Estratégia. Sábado é descanso.</p>
+ <p class="nota">Marque o que vai estudar. <b>Toque no nome do curso para abrir os capítulos</b> e marcar ou tirar só um pedaço (por exemplo, só IPI e IRPJ de Legislação Tributária). A conta parte do tempo do Estratégia e ajusta ao seu ritmo. Sábado é descanso.</p>
  <div class="linha">
   <label>Início<br><input type="date" id="ini" value="2026-12-22"></label>
   <label>Último dia de estudo<br><input type="date" id="fim" value="2027-03-19"></label>
-  <label>Fator de questões (×)<br><input type="number" id="fator" value="1.5" step="0.1" min="1"></label>
  </div>
- <p class="nota">No LDI as questões vêm dentro do capítulo. O fator 1,5 é só a minha estimativa do tempo que elas acrescentam à leitura. Os capítulos já marcados são o <b>mínimo</b> usado no <a href="https://paulorltenorio.github.io/painel-receita/">painel</a>. O que você marcar ou desmarcar aqui muda o painel.</p>
+ <p class="nota">As horas são no seu ritmo: ★★★ completo com a leitura em dobro; ★★ pelo Passo (estimativa). Os capítulos já marcados são o <b>mínimo</b> usado no <a href="https://paulorltenorio.github.io/painel-receita/">painel</a>. O que você marcar ou desmarcar aqui muda o painel.</p>
  <div class="caixa"><b>Legenda</b><br><b>★★★</b> cai muito · <b>★★</b> cai razoavelmente · <b>★</b> cai pouco<br>Onde está escrito ESTIMATIVA no topo da matéria, a estrela é um palpite meu, menos seguro.<br><em class="dentro">no plano</em> = está marcado e aparece no seu painel · <em class="fora">fora do plano</em> = deixado para depois.<br>Marcou ou desmarcou aqui, o painel muda sozinho. Os dias que já passaram não mudam.</div>
 <p><button type="button" id="t23">★★★ e ★★ em todas as matérias</button> <button type="button" id="tsug">Voltar à sugestão</button></p>
 <div id="barra"><div id="sit">Carregando…</div><small id="nv"></small> <button type="button" id="entrar" hidden>Entrar com Google</button></div>
@@ -95,8 +94,8 @@
 </section>
 
 </main>
-<script src="../painel-receita/gerar.js?v=6"></script>
-<script src="../painel-receita/estado.js?v=6"></script>
+<script src="../painel-receita/gerar.js?v=7"></script>
+<script src="../painel-receita/estado.js?v=7"></script>
 <script src="../painel-receita/nuvem.js?v=2"></script>
 <script>
 let cursos=[],PADRAO=null;
@@ -127,14 +126,13 @@ function calc(){
  const ini=new Date(document.getElementById('ini').value+'T00:00:00');
  const fim=new Date(document.getElementById('fim').value+'T00:00:00');
  let dias=0;for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+1)){if(d.getDay()!==6)dias++;}
- let tot=0;cursos.forEach((c,i)=>{const h=horas(i);tot+=h;if(c.ch){document.getElementById('s'+i).textContent=fmt(h)+' de '+fmt(c.ch.reduce((s,x)=>s+x[1],0)/60);}});
- const f=parseFloat(document.getElementById('fator').value)||1;
+ let tot=0,qt=0;cursos.forEach((c,i)=>{const h=horas(i);document.querySelectorAll('.cp[data-i="'+i+'"]:checked').forEach(x=>{const j=+x.dataset.j,t=tempoReceita(i,c.ch[j][1],(c.pr||[])[j]);tot+=t.l/60;qt+=t.q/60});if(c.ch){document.getElementById('s'+i).textContent=fmt(h)+' de '+fmt(c.ch.reduce((s,x)=>s+x[1],0)/60);}});
  document.getElementById('dias').textContent=dias;
  document.getElementById('tot').textContent=Math.round(tot)+' h';
- const hd=dias?tot/dias:0;
+ const hd=dias?tot/dias:0,hq=dias?(tot+qt)/dias:0;
  document.getElementById('hd').textContent=fmt(hd);
- document.getElementById('hdq').textContent=fmt(hd*f);
- document.getElementById('aviso').textContent=hd*f>5?'Passa de 5 horas por dia. Tire capítulos de menor peso e deixe só questões nas matérias básicas.':'Carga possível para quem estuda de domingo a sexta.';
+ document.getElementById('hdq').textContent=fmt(hq);
+ document.getElementById('aviso').textContent=hq>5?'Passa de 5 horas por dia. Tire capítulos de menor peso e deixe só questões nas matérias básicas.':'Carga possível para quem estuda de domingo a sexta.';
 }
 lista.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!b.dataset.i)return;e.preventDefault();
@@ -148,7 +146,7 @@ lista.addEventListener('change',e=>{
  if(t.classList.contains('cp')){const all=[...document.querySelectorAll('.cp[data-i="'+t.dataset.i+'"]')];document.querySelector('.cc[data-i="'+t.dataset.i+'"]').checked=all.some(x=>x.checked);}
  calc();salvar();
 });
-document.querySelectorAll('#ini,#fim,#fator').forEach(e=>e.addEventListener('input',calc));
+document.querySelectorAll('#ini,#fim').forEach(e=>e.addEventListener('input',calc));
 
 const MARCADOS=()=>cursos.map((c,i)=>[...document.querySelectorAll('.cp[data-i="'+i+'"]:checked')].map(e=>+e.dataset.j));
 function rotulos(i){document.querySelectorAll('.cp[data-i="'+i+'"]').forEach(x=>{const r=x.parentNode.querySelector('.rot');if(!r)return;r.textContent=x.checked?'no plano':'fora do plano';r.className='rot '+(x.checked?'dentro':'fora')})}
