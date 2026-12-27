@@ -95,7 +95,7 @@
 </section>
 
 </main>
-<script src="../painel-receita/gerar.js?v=8"></script>
+<script src="../painel-receita/gerar.js?v=9"></script>
 <script src="../painel-receita/estado.js?v=8"></script>
 <script src="../painel-receita/nuvem.js?v=2"></script>
 <script>
@@ -110,7 +110,7 @@ vis.forEach((c,i)=>{
  const d=document.createElement('details');
  const est=c.ch.some(x=>x[2]);
  d.innerHTML=`<summary><span class="seta"></span><input type="checkbox" class="cc" data-i="${i}" ${c.on&&c.sel.length?'checked':''}> <span class="cn">${c.n}${c.q?' <em class="bq">só questões</em>':''}${c.grp?'<small class="gr">'+c.grp+'</small>':''}</span> <span class="meta">${c.pts&&c.pts!=='–'&&!String(c.pts).startsWith('(')?c.pts+' pts · ':''}<b class="sub" id="s${i}">${fmt(tot)}</b> · ${c.ch.length} caps</span></summary>`+
-  '<div class="chs">'+(c.n.includes('(LTC)')?'<p class="nota">No Estratégia há também o <b>1 LTC - Aula 00 - A Reforma na CF/88</b>, que ainda não está no plano.</p>':'')+(c.fonte?'<p class="nota">'+(c.fonte.startsWith('Sem')?c.fonte:(c.pr?'De onde vêm as estrelas: '+c.fonte+'. Ligar capítulo e assunto foi trabalho meu.':c.fonte))+'</p>':'')+(c.q?'<p class="nota">Você vai estudar este curso só por questões. A lista abaixo serve para ver o que tem em cada assunto e quanto tempo o curso leva.</p>':'')+
+  '<div class="chs">'+(c.n.includes('(LTC)')?'<p class="nota">No Estratégia há também o <b>1 LTC - Aula 00 - A Reforma na CF/88</b>, que entrou no plano de 27/12.</p>':'')+(c.fonte?'<p class="nota">'+(c.fonte.startsWith('Sem')?c.fonte:(c.pr?'De onde vêm as estrelas: '+c.fonte+'. Ligar capítulo e assunto foi trabalho meu.':c.fonte))+'</p>':'')+(c.q?'<p class="nota">Você vai estudar este curso só por questões. A lista abaixo serve para ver o que tem em cada assunto e quanto tempo o curso leva.</p>':'')+
   (c.pr?'<p class="nota"><button type="button" class="q3" data-i="'+i+'">Marcar só ★★★</button> <button type="button" class="q2" data-i="'+i+'">★★★ e ★★</button> <button type="button" class="q0" data-i="'+i+'">Marcar tudo</button><br>★★★ cai muito, ★★ cai razoavelmente, ★ cai pouco.</p>':'')+
   (est?'<p class="nota">Capítulos com ≈ ainda não têm tempo informado pelo Estratégia: é estimativa (total do curso dividido igualmente).</p>':'')+
   c.ch.map((x,j)=>`<label class="chl"><input type="checkbox" class="cp" data-i="${i}" data-j="${j}" ${c.sel.includes(j)?'checked':''}> <span>${c.pr?'<b class="st'+c.pr[j]+'">'+'★'.repeat(c.pr[j])+'</b> ':''}${(NOMES[c.n]||{})[x[0]]||x[0]}${x[2]?' ≈':''}${x[0].startsWith('Apresenta')?'':' <em class="rot"></em>'}</span> <span class="meta">${fmt(x[1]/60)}</span></label>`).join('')+'</div>';
